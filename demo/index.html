@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Theo dõi đàn heo bằng hai camera trên bản đồ chuồng.">
+  <title>Pig Behavior | Theo dõi bằng hai camera</title>
+  <link rel="stylesheet" href="fonts.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="player.css">
+  <script defer src="player.js"></script>
+  <script defer src="presentation.js"></script>
+</head>
+<body id="top">
+  <a class="skip" href="#video-panel">Chuyển tới video</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>Pig Behavior</a>
+      <nav aria-label="Điều hướng">
+        <a href="#video-panel">Trình chiếu</a>
+        <a href="#quy-trinh">Quy trình</a>
+        <a href="#ket-qua">Kết quả</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="headline">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow"><span aria-hidden="true"></span> Demo dự án</p>
+          <h1 id="headline">Theo dõi đàn heo <em>qua hai camera</em></h1>
+          <p>Ghép hai góc quay đồng bộ, nhận diện khớp cơ thể và theo dõi từng ID trên bản đồ chuồng nhìn từ trên xuống.</p>
+          <a class="watch" href="#video-panel" id="watch"><span class="play-icon" aria-hidden="true"></span>Phát bản ghi</a>
+        </div>
+
+        <div class="video-panel" id="video-panel" tabindex="-1">
+          <div class="video-heading">
+            <h2>Hai góc nhìn &amp; bản đồ chuồng</h2>
+            <span class="mono">02:04</span>
+          </div>
+          <!-- Lucian UX/UI Prompt #195 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#195 -->
+          <div class="ux u195" data-state="initial">
+            <div class="scene">
+              <video id="demo-video" controls playsinline preload="metadata" poster="media/poster.webp" src="media/bev-demo.mp4" aria-label="Bản ghi theo dõi hai camera và bản đồ BEV">
+                <a href="media/bev-demo.mp4">Mở video theo dõi</a>
+              </video>
+            </div>
+            <div class="chapters" role="group" aria-label="Các mốc trong video">
+              <button type="button" data-ch="0" data-time="13" aria-pressed="false"><small>00:13</small>Đầu đoạn</button>
+              <button type="button" data-ch="1" data-time="60" aria-pressed="false"><small>01:00</small>Giữa đoạn</button>
+              <button type="button" data-ch="2" data-time="112" aria-pressed="false"><small>01:52</small>Cuối đoạn</button>
+            </div>
+            <p class="video-status" id="video-status" role="status" hidden>Không phát được trong trang này. <a href="media/bev-demo.mp4" target="_blank" rel="noopener">Mở bản ghi MP4</a></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="run-summary" aria-label="Thông số bản ghi">
+      <dl class="wrap stats">
+        <div><dt>Cặp khung đồng bộ</dt><dd>248</dd></div>
+        <div><dt>Điểm khớp mỗi pose</dt><dd>17</dd></div>
+        <div><dt>Độ lệch camera sau</dt><dd>+12 <small>giây</small></dd></div>
+        <div><dt>Track quan sát mỗi cặp khung</dt><dd>14,31 <small>TB</small></dd></div>
+      </dl>
+    </section>
+
+    <section class="wrap process section" id="quy-trinh" aria-labelledby="process-heading">
+      <div class="section-intro">
+        <h2 id="process-heading">Từ video đến bản đồ</h2>
+        <p>Hai video được khử méo và đồng bộ theo dấu thời gian trên ảnh. Pose và vị trí từ hai góc được đưa về cùng hệ tọa độ chuồng.</p>
+      </div>
+      <div class="feature-grid">
+        <figure class="feature">
+          <div class="feature-media pose-media"><img src="media/pose.webp" width="836" height="316" loading="lazy" alt="Camera trước ở giây 60 với khung nhận diện, điểm khớp và ID trên từng con heo."></div>
+          <figcaption>
+            <h3>Nhận diện pose</h3>
+            <p>YOLOv8n-pose phát hiện hộp bao và 17 điểm khớp để theo dõi cá thể trong từng góc quay.</p>
+          </figcaption>
+        </figure>
+        <figure class="feature">
+          <div class="feature-media floor-media"><img src="media/floor.webp" width="772" height="410" loading="lazy" alt="Bản đồ nhìn từ trên xuống của hai ô chuồng, hiển thị vị trí các ID ở giây 60."></div>
+          <figcaption>
+            <h3>Ghép ID trên bản đồ BEV</h3>
+            <p>Vị trí từ hai camera được chiếu lên mặt sàn tương đối và hiển thị theo ID theo dõi chung.</p>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="results" id="ket-qua" aria-labelledby="result-heading">
+      <div class="wrap section results-grid">
+        <div>
+          <h2 id="result-heading">Kết quả theo mốc</h2>
+          <p>Số track quan sát được tại ba mốc trong bản ghi. Chọn thời gian để xem lại trên video.</p>
+          <a class="open-recording" href="media/bev-demo.mp4" target="_blank" rel="noopener">Mở video MP4 <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="result-data">
+          <table>
+            <thead>
+              <tr><th scope="col">Thời gian</th><th scope="col">Cả hai góc</th><th scope="col">Một góc</th><th scope="col">Tổng</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row"><a class="timestamp" href="#video-panel" data-chapter="0"><span>00:13</span><span aria-hidden="true">↗</span></a></th><td>12</td><td>2</td><td>14</td></tr>
+              <tr><th scope="row"><a class="timestamp" href="#video-panel" data-chapter="1"><span>01:00</span><span aria-hidden="true">↗</span></a></th><td>12</td><td>3</td><td>15</td></tr>
+              <tr><th scope="row"><a class="timestamp" href="#video-panel" data-chapter="2"><span>01:52</span><span aria-hidden="true">↗</span></a></th><td>11</td><td>4</td><td>15</td></tr>
+            </tbody>
+          </table>
+          <p class="source-note">Số liệu lấy từ bản ghi hai camera YOLOv8n-pose ngày 24/11/2026.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap site-footer">
+    <span>Pig Behavior</span>
+    <a href="#top">Về đầu trang ↑</a>
+  </footer>
+</body>
+</html>
