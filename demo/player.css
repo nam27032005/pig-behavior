@@ -1,0 +1,70 @@
+/* Lucian UX/UI Prompt #195 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#195 */
+.ux.u195 {
+  --ux-ink: var(--ink, #232924);
+  --ux-ink-2: var(--muted, #586458);
+  --ux-accent: var(--accent, #476449);
+  --ux-surface: var(--surface, #f7f8f3);
+  --ux-line: var(--line, #b8c4b6);
+  width: 100%;
+  max-width: 750px;
+  position: relative;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.u195, .u195 *, .u195 *::before, .u195 *::after { box-sizing: border-box; }
+.u195 .scene {
+  position: relative;
+  margin: 0 0 16px;
+  border-radius: 11px;
+  overflow: hidden;
+  background: var(--ux-surface);
+}
+.u195 video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  background: #161b18;
+}
+.u195 .chapters {
+  display: flex;
+  gap: 12px;
+}
+.u195 .chapters button {
+  flex: 1;
+  min-width: 0;
+  min-height: 35px;
+  padding: 8px 4px;
+  border: 0;
+  border-top: 2px solid var(--ux-line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ux-ink-2);
+  text-align: center;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background .2s, transform .3s, color .2s;
+}
+.u195 .chapters button:active { transform: translateY(1px); }
+.u195 .chapters button[aria-pressed="true"] {
+  color: var(--ux-ink);
+  border-color: var(--ux-ink);
+}
+.u195 :focus-visible {
+  outline: 2px solid var(--ux-accent);
+  outline-offset: 3px;
+}
+.u195 .chapters small {
+  display: block;
+  margin-top: 6px;
+  color: var(--ux-ink-2);
+  font: 9px ui-monospace, monospace;
+}
+@media (prefers-reduced-motion: reduce) {
+  .u195 *, .u195 *::before, .u195 *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
