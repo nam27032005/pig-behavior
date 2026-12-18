@@ -1,0 +1,12 @@
+{
+  "videos": {
+    "front": "samples/front.mp4",
+    "back": "samples/back.mp4"
+  },
+  "fps": 2,
+  "back_offset_seconds": 0,
+  "source_start_seconds": {
+    "front": 0,
+    "back": 12
+  }
+}
