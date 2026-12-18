@@ -1,9 +1,12 @@
 """Serve the offline demo on localhost with byte ranges for video seeking."""
 
 import argparse
+import json
+import logging
 import os
 import re
 import sys
+import threading
 from functools import partial
 from http import HTTPStatus
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -11,6 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 VIDEOS = set((ROOT / "media").glob("*.mp4"))
+PREDICT_LOCK = threading.Lock()
 
 
 def byte_range(header, size):
@@ -27,6 +31,42 @@ def byte_range(header, size):
 
 
 class DemoHandler(SimpleHTTPRequestHandler):
+    def send_json(self, status, payload):
+        data = json.dumps(payload).encode()
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+    def do_POST(self):
+        if self.path != "/api/behavior":
+            return self.send_error(404)
+        allowed = {f"{host}:{self.server.server_port}" for host in ("localhost", "127.0.0.1")}
+        host = self.headers.get("Host")
+        if host not in allowed or self.headers.get("Origin", f"http://{host}") != f"http://{host}":
+            return self.send_error(403)
+        if self.headers.get_content_type() != "image/jpeg":
+            return self.send_error(415)
+        length = self.headers.get("Content-Length", "")
+        if not re.fullmatch(r"[0-9]{1,8}", length) or not 0 < int(length) <= 5 * 1024**2:
+            return self.send_error(413)
+        raw = self.rfile.read(int(length))
+        try:
+            with PREDICT_LOCK:
+                from behavior import decode_frame, predict_frame
+
+                try:
+                    frame = decode_frame(raw)
+                except (OSError, ValueError):
+                    return self.send_json(400, {"error": "Không đọc được khung hình."})
+                boxes = predict_frame(frame)
+        except Exception:
+            logging.exception("Behavior prediction failed")
+            return self.send_json(503, {"error": "Không chạy được YOLOv8n. Kiểm tra môi trường Python và trọng số trong models/behavior6."})
+        self.send_json(200, {"boxes": boxes})
+
     def send_head(self):
         self.range_length = None
         header = self.headers.get("Range")
@@ -92,4 +132,9 @@ def main():
 
 
 if __name__ == "__main__":
+    # Keep the original python3 launch command even when ML packages are in .venv.
+    venv = ROOT.parent / ".venv"
+    python = venv / "bin/python"
+    if sys.prefix == sys.base_prefix and python.is_file() and (venv / "pyvenv.cfg").is_file():
+        os.execv(python, [str(python), *sys.argv])
     main()

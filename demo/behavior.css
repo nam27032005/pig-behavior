@@ -30,6 +30,19 @@
 }
 .u416-tab { font-family: inherit; cursor: pointer; }
 .u416-pn p { font-size: .86rem; margin-top: 5px; line-height: 1.4; }
+.u416-pn .file-picker { display: flex; align-items: center; gap: 9px; position: relative; font-size: .84rem; }
+.file-picker input { position: absolute; width: 100%; height: 100%; opacity: 0; cursor: pointer; margin: 0; }
+.file-picker:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+#behavior-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.file-picker span:first-of-type {
+  flex: none;
+  background: var(--ink);
+  color: var(--surface);
+  border: 0;
+  border-radius: 7px;
+  padding: 7px;
+  cursor: pointer;
+}
 @media (prefers-reduced-motion:reduce) {
   .u416 * { transition: none !important; }
 }

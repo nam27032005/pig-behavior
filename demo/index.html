@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Theo dõi đàn heo bằng hai camera và thử dự đoán sáu hành vi với YOLOv8n trên hai đoạn mẫu.">
+  <meta name="description" content="Theo dõi đàn heo bằng hai camera và thử dự đoán sáu hành vi với YOLOv8n trên ảnh hoặc video.">
   <title>Pig Behavior | Theo dõi và dự đoán hành vi</title>
   <link rel="stylesheet" href="fonts.css">
   <link rel="stylesheet" href="style.css">
@@ -99,6 +99,7 @@
               <span class="u416-th" aria-hidden="true"></span>
               <button class="u416-tab" type="button" role="tab" aria-selected="true">Mẫu 01</button>
               <button class="u416-tab" type="button" role="tab" aria-selected="false" tabindex="-1">Mẫu 02</button>
+              <button class="u416-tab" type="button" role="tab" aria-selected="false" tabindex="-1">Tệp riêng</button>
             </div>
             <div class="u416-pv">
               <div class="u416-pn is-on" role="tabpanel" tabindex="0">
@@ -108,6 +109,13 @@
               <div class="u416-pn" role="tabpanel" tabindex="0" inert>
                 <strong>Edinburgh · Đoạn 000208</strong>
                 <p>60 ảnh từ tập kiểm định, phát ở tốc độ 5 hình/giây. Dự đoán đã được tính sẵn.</p>
+              </div>
+              <div class="u416-pn" role="tabpanel" inert>
+                <label class="file-picker">
+                  <input id="behavior-file" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" aria-label="Chọn ảnh hoặc video">
+                  <span>Chọn tệp</span><span id="behavior-name">Ảnh hoặc video</span>
+                </label>
+                <p>Ảnh JPG, PNG, WebP hoặc video MP4, WebM. Xử lý trên localhost, không lưu tệp.</p>
               </div>
             </div>
           </div>

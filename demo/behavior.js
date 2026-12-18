@@ -41,7 +41,7 @@
   const get = name => document.getElementById("behavior-" + name);
   const view = get("view"), canvas = get("frame"), ctx = canvas.getContext("2d");
   const play = get("play"), seek = get("seek"), status = get("status");
-  const showBoxes = get("boxes");
+  const file = get("file"), showBoxes = get("boxes");
   const labels = ["lying", "standing", "moving", "eating", "drinking", "exploring"];
   const colors = ["#78dafa", "#f7b1ed", "#ff9876", "#81e4aa", "#ffda68", "#b9acff"];
   const counters = labels.map((label, index) => {
@@ -125,6 +125,17 @@
     render();
   }
 
+  async function predict(frame) {
+    const body = await new Promise(resolve => frame.toBlob(resolve, "image/jpeg", .96));
+    const response = await fetch("/api/behavior", {method: "POST", body});
+    if (!response.headers.get("content-type")?.includes("application/json")) {
+      throw new Error("Hãy mở demo bằng python3 demo/serve.py để thử tệp riêng.");
+    }
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error);
+    return result.boxes;
+  }
+
   function advance() {
     const next = Number(seek.value) + 1;
     if (next > Number(seek.max)) setPlaying(false);
@@ -138,7 +149,7 @@
     source.media.currentTime = index / source.fps;
   }
 
-  function drawFrame(item) {
+  async function drawFrame(item) {
     if (item !== source) return;
     const {media, sample, version, fps} = item;
     const start = performance.now();
@@ -151,7 +162,7 @@
     frame.height = Math.max(1, Math.round(height*factor));
     frame.getContext("2d").drawImage(media, 0, 0, frame.width, frame.height);
     try {
-      const predictions = sample.frames[index];
+      const predictions = sample ? sample.frames[index] : await predict(frame);
       if (item !== source || item.version !== version) return;
       snapshot.width = frame.width;
       snapshot.height = frame.height;
@@ -171,35 +182,51 @@
     }
   }
 
-  function openSource(sample) {
+  function openSource(sample, upload) {
     setPlaying(false);
+    if (source?.url) URL.revokeObjectURL(source.url);
     play.disabled = seek.disabled = true;
+    get("name").textContent = upload?.name || "Ảnh hoặc video";
+    const isVideo = Boolean(sample || upload?.type.startsWith("video/"));
+    play.hidden = seek.hidden = get("time").hidden = !isVideo;
     seek.step = 1;
     seek.value = 0;
     seek.removeAttribute("aria-valuetext");
     get("time").textContent = "00:00";
     boxes = null;
     render();
-    const media = document.createElement("video");
-    const item = source = {sample, media, video: true, fps: sample.fps, version: 0};
-    status.textContent = "Đang mở đoạn mẫu…";
+    source = null;
+    if (!sample && !upload) {
+      status.textContent = "Chọn ảnh hoặc video để dự đoán hành vi.";
+      return;
+    }
+    const media = isVideo ? document.createElement("video") : new Image();
+    const item = source = {sample, media, video: isVideo, fps: sample?.fps || 4, version: 0};
+    status.textContent = sample ? "Đang mở đoạn mẫu…" : "Đang phân tích trên máy…";
     media.onerror = () => {
-      if (item === source) fail("Không đọc được đoạn mẫu.");
+      if (item === source) fail("Không đọc được tệp. Hãy chọn ảnh hoặc video khác.");
     };
-    media.muted = media.playsInline = true;
-    media.preload = "auto";
-    media.onloadeddata = () => {
-      if (item !== source) return;
-      seek.max = sample.frames.length - 1;
-      drawFrame(item);
-    };
-    media.onseeked = () => drawFrame(item);
-    media.src = sample.src;
+    if (isVideo) {
+      media.muted = media.playsInline = true;
+      media.preload = "auto";
+      media.onloadeddata = () => {
+        if (item !== source) return;
+        if (!Number.isFinite(media.duration)) return fail("Không xác định được thời lượng video.");
+        seek.max = sample ? sample.frames.length-1 : Math.max(0, Math.ceil(media.duration*item.fps)-1);
+        drawFrame(item);
+      };
+      media.onseeked = () => drawFrame(item);
+    } else {
+      media.onload = () => drawFrame(item);
+    }
+    media.src = sample?.src || (item.url = URL.createObjectURL(upload));
   }
 
   document.querySelector(".u416").addEventListener("sourcechange", event => {
+    file.value = "";
     openSource(behaviorSamples[event.detail]);
   });
+  file.addEventListener("change", () => openSource(null, file.files[0]));
   play.addEventListener("click", () => {
     setPlaying(!playing);
     if (!playing) return;
