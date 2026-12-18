@@ -3,13 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Theo dõi đàn heo bằng hai camera trên bản đồ chuồng.">
-  <title>Pig Behavior | Theo dõi bằng hai camera</title>
+  <meta name="description" content="Theo dõi đàn heo bằng hai camera và thử dự đoán sáu hành vi với YOLOv8n trên hai đoạn mẫu.">
+  <title>Pig Behavior | Theo dõi và dự đoán hành vi</title>
   <link rel="stylesheet" href="fonts.css">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="player.css">
+  <link rel="stylesheet" href="behavior.css">
   <script defer src="player.js"></script>
   <script defer src="presentation.js"></script>
+  <script defer src="media/behavior-samples.js"></script>
+  <script defer src="behavior.js"></script>
 </head>
 <body id="top">
   <a class="skip" href="#video-panel">Chuyển tới video</a>
@@ -18,6 +21,7 @@
       <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>Pig Behavior</a>
       <nav aria-label="Điều hướng">
         <a href="#video-panel">Trình chiếu</a>
+        <a href="#hanh-vi">Hành vi</a>
         <a href="#quy-trinh">Quy trình</a>
         <a href="#ket-qua">Kết quả</a>
       </nav>
@@ -32,6 +36,7 @@
           <h1 id="headline">Theo dõi đàn heo <em>qua hai camera</em></h1>
           <p>Ghép hai góc quay đồng bộ, nhận diện khớp cơ thể và theo dõi từng ID trên bản đồ chuồng nhìn từ trên xuống.</p>
           <a class="watch" href="#video-panel" id="watch"><span class="play-icon" aria-hidden="true"></span>Phát bản ghi</a>
+          <a class="behavior-link" href="#hanh-vi">Xem dự đoán hành vi ↓</a>
         </div>
 
         <div class="video-panel" id="video-panel" tabindex="-1">
@@ -64,6 +69,60 @@
         <div><dt>Độ lệch camera sau</dt><dd>+12 <small>giây</small></dd></div>
         <div><dt>Track quan sát mỗi cặp khung</dt><dd>14,31 <small>TB</small></dd></div>
       </dl>
+    </section>
+
+    <section class="wrap section behavior" id="hanh-vi" aria-labelledby="behavior-heading">
+      <div class="section-intro">
+        <div>
+          <p class="eyebrow"><span aria-hidden="true"></span>YOLOv8n · Một camera</p>
+          <h2 id="behavior-heading">Dự đoán hành vi</h2>
+        </div>
+        <p>Mỗi khung màu cho biết hành vi dự đoán và độ tin cậy của mô hình. Kết quả được tính riêng từng hình, độc lập với ID trên bản đồ hai camera.</p>
+      </div>
+      <div class="behavior-grid">
+        <div class="behavior-view" id="behavior-view">
+          <canvas id="behavior-frame" width="1280" height="720" role="img" aria-label="Khung hình dự đoán hành vi"></canvas>
+          <p id="behavior-status" role="status">Đang mở đoạn mẫu…</p>
+          <div class="behavior-controls">
+            <button type="button" id="behavior-play" disabled>Phát</button>
+            <input type="range" id="behavior-seek" min="0" max="12" step="0.2" value="0" aria-label="Tua video hành vi" disabled>
+            <span class="mono" id="behavior-time">00:00</span>
+            <button type="button" id="behavior-full" aria-label="Toàn màn hình" title="Toàn màn hình">
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="behavior-info">
+          <!-- Lucian UX/UI Prompt #416 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#416 -->
+          <div class="ux u416">
+            <div class="u416-tl" role="tablist" aria-label="Nguồn dự đoán">
+              <span class="u416-th" aria-hidden="true"></span>
+              <button class="u416-tab" type="button" role="tab" aria-selected="true">Mẫu 01</button>
+              <button class="u416-tab" type="button" role="tab" aria-selected="false" tabindex="-1">Mẫu 02</button>
+            </div>
+            <div class="u416-pv">
+              <div class="u416-pn is-on" role="tabpanel" tabindex="0">
+                <strong>Edinburgh · Đoạn 000005</strong>
+                <p>60 ảnh từ tập kiểm định, phát ở tốc độ 5 hình/giây. Dự đoán đã được tính sẵn.</p>
+              </div>
+              <div class="u416-pn" role="tabpanel" tabindex="0" inert>
+                <strong>Edinburgh · Đoạn 000208</strong>
+                <p>60 ảnh từ tập kiểm định, phát ở tốc độ 5 hình/giây. Dự đoán đã được tính sẵn.</p>
+              </div>
+            </div>
+          </div>
+          <div class="behavior-summary">
+            <h3>Dự đoán trong khung hình</h3>
+            <dl id="behavior-counts"></dl>
+            <label><input type="checkbox" id="behavior-boxes" checked> Hiện khung và độ tin cậy</label>
+          </div>
+        </div>
+      </div>
+      <p class="source-note">Bảng đếm các khung màu có độ tin cậy từ 25%. Mô hình có thể nhầm đứng với di chuyển, bỏ sót heo hoặc nhận nhầm máng ăn ở chuồng khác.</p>
+      <details>
+        <summary>Kết quả kiểm định</summary>
+        <p>YOLOv8n đạt mAP@0.5 là 0,422 trên 567 ảnh kiểm định Edinburgh. AP@0.5 cao nhất ở hành vi ăn (0,873), thấp nhất ở đứng (0,082) và di chuyển (0,084). Tại chuồng thử nghiệm, 237 lượt có nhãn chỉ bao gồm nằm và di chuyển trong một phiên quay. Chưa có đánh giá độc lập cho cả sáu lớp tại chuồng.</p>
+      </details>
     </section>
 
     <section class="wrap process section" id="quy-trinh" aria-labelledby="process-heading">
