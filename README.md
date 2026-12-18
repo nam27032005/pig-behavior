@@ -28,3 +28,30 @@ python3 -m venv .venv
 ```
 
 Chọn **Hành vi → Tệp riêng** rồi mở ảnh JPG, PNG, WebP hoặc video MP4, WebM. Trình duyệt gửi từng khung JPEG đến `/api/behavior` trên máy này. Máy chủ không lưu tệp. Mô hình [Ultralytics YOLOv8n](https://www.ultralytics.com/license) dùng ngưỡng tin cậy 0,25. Tốc độ tùy CPU. Mô hình được huấn luyện trên Edinburgh và có thể nhầm đứng với di chuyển khi đổi góc quay.
+
+## Chạy ghép hai camera
+
+Dùng môi trường đã cài ở trên và phông Liberation Sans hoặc DejaVu Sans. Chạy lệnh này trong cửa sổ dòng lệnh khác, từ thư mục gốc của repo.
+
+```bash
+.venv/bin/python scripts/fuse_pose_bev.py --output outputs/preview
+```
+
+Hai đoạn trong `samples/` đã khử méo, lấy từ giây 0 của camera trước và giây 12 của camera sau. Mỗi đoạn dài 4 giây, lấy 2 hình/giây. Hai đoạn đã đồng bộ nên độ lệch khi đọc mẫu là 0 giây. Cấu hình chiếu chỉ áp dụng cho cặp mẫu này.
+
+YOLOv8n-pose ước lượng 17 điểm khớp. Chương trình lọc phát hiện trùng, gán ID từng góc, chiếu vị trí xuống mặt sàn rồi ghép ID giữa hai góc. Tọa độ 0–1 là tọa độ tương đối.
+
+Mở `outputs/preview/fusion_pose_bev.mp4` để xem kết quả. `theo_khung.csv` thống kê từng cặp khung và `vi_tri_bev.jsonl` lưu tọa độ từng ID. Khi chạy lại, chọn thư mục đầu ra mới. Chạy `.venv/bin/python scripts/verify_pose_bev_tracking.py` để kiểm tra bộ lọc và bộ theo dõi.
+
+Mẫu đã được cắt và mã hóa lại để thử quy trình, không dùng để tính lại số liệu toàn phiên. Thư viện và mô hình dùng [Ultralytics YOLO](https://www.ultralytics.com/license).
+
+## Các nhánh
+
+`main` tích hợp cả bốn tính năng. Ba nhánh web phát triển lần lượt trên cùng giao diện. Nhánh ghép ID chạy độc lập bằng dòng lệnh.
+
+| Nhánh | Tính năng |
+| --- | --- |
+| `feature/two-camera-web` | Phát bản ghi hai camera và xem số ID theo mốc thời gian |
+| `feature/behavior-samples` | Xem dự đoán và đếm theo lớp trên hai đoạn Edinburgh |
+| `feature/local-inference` | Chạy YOLOv8n trên ảnh hoặc video tự chọn qua localhost |
+| `feature/pose-fusion` | Chạy YOLOv8n-pose, theo dõi và ghép ID trên bản đồ BEV từ hai đoạn mẫu |

@@ -1,0 +1,69 @@
+{
+  "divider_front_image_pixels": [
+    [
+      920,
+      440
+    ],
+    [
+      922,
+      520
+    ],
+    [
+      922,
+      620
+    ],
+    [
+      922,
+      750
+    ],
+    [
+      920,
+      830
+    ]
+  ],
+  "body_height_fractions": {
+    "front": 0.04,
+    "back": 0.02
+  },
+  "note": "Approximate relative floor geometry for the fixed undistorted videos. The back projection includes the static floor alignment. Divider samples and body height fractions are empirical.",
+  "image_to_floor": {
+    "front": [
+      [
+        0.002367851682396509,
+        0.0016379124419584874,
+        -1.4577420733430537
+      ],
+      [
+        0.00015305784483800368,
+        0.006428429483196143,
+        -1.5168032423446138
+      ],
+      [
+        0.0001677863282318743,
+        0.0036005606715729813,
+        1.0
+      ]
+    ],
+    "back": [
+      [
+        -0.0011734803585591036,
+        0.0010817043631982134,
+        1.5075785332388607
+      ],
+      [
+        4.7066846792627066e-05,
+        -0.001110595736818698,
+        1.4031032530877283
+      ],
+      [
+        -2.9399615947099075e-05,
+        0.0019509888910493947,
+        0.7702512825233627
+      ]
+    ]
+  },
+  "video_sha256": {
+    "front": "2a30a06bac9826eaf0152ce7ad72e240ce9b31ec6ef9ad466808a354f17e9bfb",
+    "back": "0797638428a6f1af8c4c8f8ee1a13cea22537fe39920c2bcd31beac60f80a0e7"
+  }
+}

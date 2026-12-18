@@ -1,0 +1,126 @@
+{
+  "input_size": [
+    1920,
+    1080
+  ],
+  "video_paths": {
+    "front": "samples/front.mp4",
+    "back": "samples/back.mp4"
+  },
+  "supplemental_crops": {
+    "front": {
+      "bounds": [
+        125,
+        790,
+        920,
+        910
+      ],
+      "imgsz": 480
+    },
+    "back": {
+      "bounds": [
+        1090,
+        145,
+        1580,
+        330
+      ],
+      "imgsz": 640
+    }
+  },
+  "overlapping_scan": {
+    "imgsz": 800,
+    "tiles": [
+      [
+        0,
+        125,
+        1088,
+        990
+      ],
+      [
+        832,
+        125,
+        1920,
+        990
+      ]
+    ]
+  },
+  "ignored_polygons": {
+    "front": [
+      [
+        [
+          0,
+          0
+        ],
+        [
+          325,
+          0
+        ],
+        [
+          325,
+          185
+        ],
+        [
+          0,
+          480
+        ]
+      ],
+      [
+        [
+          1420,
+          0
+        ],
+        [
+          1920,
+          0
+        ],
+        [
+          1920,
+          640
+        ],
+        [
+          1420,
+          228
+        ]
+      ]
+    ],
+    "back": [
+      [
+        [
+          0,
+          0
+        ],
+        [
+          420,
+          0
+        ],
+        [
+          420,
+          149
+        ],
+        [
+          0,
+          610
+        ]
+      ],
+      [
+        [
+          1575,
+          0
+        ],
+        [
+          1920,
+          0
+        ],
+        [
+          1920,
+          425
+        ],
+        [
+          1575,
+          149
+        ]
+      ]
+    ]
+  },
+  "note": "Metadata for the fixed undistorted views. Supplemental crops cover the near rail in the front view and the far feeder in the back view. The polygons exclude neighboring pens and the exterior of the side rails."
+}
